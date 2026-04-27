@@ -1,0 +1,50 @@
+{
+  "title": "Stop Overthinking Your First Automation",
+  "scenes": [
+    {
+      "scene": 1,
+      "en": "You don't need the perfect system.",
+      "es": "No necesitas el sistema perfecto.",
+      "visual_type": "broll",
+      "broll_query": "person thinking at desk minimalist",
+      "mood": "calm",
+      "accent_words": ["perfect"]
+    },
+    {
+      "scene": 2,
+      "en": "Most people spend weeks planning automations they never build. They research tools. Compare features. Watch tutorials. And never start.",
+      "es": "La mayoría pasa semanas planificando automatizaciones que nunca construyen. Investigan herramientas. Comparan funciones. Ven tutoriales. Y nunca empiezan.",
+      "visual_type": "broll",
+      "broll_query": "overwhelmed person laptop many browser tabs",
+      "mood": "warning",
+      "accent_words": ["never"]
+    },
+    {
+      "scene": 3,
+      "en": "Here is what actually works. Pick one task you do every day. Automate just that. Nothing else.",
+      "es": "Esto es lo que realmente funciona. Elige una tarea que haces todos los días. Automatiza solo eso. Nada más.",
+      "visual_type": "broll",
+      "broll_query": "focused person single task clean workspace",
+      "mood": "tech",
+      "accent_words": ["one task"]
+    },
+    {
+      "scene": 4,
+      "en": "One automation that saves you fifteen minutes a day is worth more than a hundred that you never finish.",
+      "es": "Una automatización que te ahorra quince minutos al día vale más que cien que nunca terminas.",
+      "visual_type": "broll",
+      "broll_query": "time clock efficiency productivity",
+      "mood": "growth",
+      "accent_words": ["fifteen minutes", "hundred"]
+    },
+    {
+      "scene": 5,
+      "en": "Start small. Start today. Not tomorrow.",
+      "es": "Empieza pequeño. Empieza hoy. No mañana.",
+      "visual_type": "broll",
+      "broll_query": "person starting work sunrise morning motivation",
+      "mood": "growth",
+      "accent_words": ["today"]
+    }
+  ]
+}

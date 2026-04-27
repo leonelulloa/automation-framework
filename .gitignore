@@ -1,0 +1,64 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build artifacts
+dist/
+build/
+out/
+.next/
+
+# Environment files (NEVER commit)
+.env
+.env.*
+!.env.example
+
+# Workflow exports (contain credential references — never commit)
+*workflow.json
+*workflow-original.json
+*import.json
+docker-compose.yml
+docker-compose-*.yml
+
+# Internal docs (contain infra detail)
+CLAUDE.md
+GEMINI.md
+AGENTS.md
+DEBUG-STATUS-*.md
+CLAUDE-CHAT-*.md
+*-PRESENTATION-*.pptx
+*-CV.docx
+
+# Test scripts that may have keys
+test-env-*.js
+test-env-*.json
+fix-*-auth-*.py
+fix-*-auth-*.sh
+fix-remotion-patch.py
+fix-sticky-notes.py
+build.js
+
+# Secrets / keys
+*.pem
+*.key
+*-credentials.json
+service-account*.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+.pnpm-debug.log*
+
+# Local backups
+*.BACKUP-*
+*.bak

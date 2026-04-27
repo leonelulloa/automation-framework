@@ -1,0 +1,70 @@
+# Deployments folder
+
+This folder holds one file per client or environment that has this workflow deployed.
+
+## Purpose
+
+The same workflow can be shipped to multiple clients. Each client has their own:
+- n8n instance
+- Set of credentials
+- Custom configuration (batch size, rate limits, notification channel)
+- Maintenance calendar
+
+The workflow itself is ONE canonical version. Client-specific details live here.
+
+## Naming convention
+
+One file per deployment, named `{{client-slug}}.md`:
+
+```
+deployments/
+├── acme-hr-saas.md
+├── beta-recruiting-agency.md
+├── gamma-startup.md
+└── internal-l715-test.md
+```
+
+## What each deployment file should contain
+
+```markdown
+# Deployment: {{Client Name}}
+
+**Deployed:** {{date}}
+**Deployed by:** {{your-name}}
+**Version:** {{workflow version}}
+**Contact:** {{client contact}}
+**n8n instance:** {{URL}} (access via {{vault reference}})
+
+## Custom configuration
+
+- NOTIFICATION_CHANNEL: slack
+- MAX_BATCH_SIZE: 100 (higher than default — their volume justifies it)
+- RATE_LIMIT_PER_HOUR: 500 (paid plan, higher cap)
+
+## Credentials location
+
+Stored in: 1Password vault "ClientName Automation"
+Owner: {{internal owner}}
+
+## SLA tier
+
+Standard (see SLA.md)
+
+## Upgrade history
+
+| Date | From version | To version | Notes |
+|---|---|---|---|
+| {{date}} | — | v1.0 | Initial install |
+
+## Incidents
+
+| Date | Severity | What happened | Resolution |
+|---|---|---|---|
+| — | — | — | — |
+```
+
+## What NOT to put here
+
+- Actual credential values (reference the vault instead)
+- Client PII
+- Anything the client wouldn't want shared if the repo leaked

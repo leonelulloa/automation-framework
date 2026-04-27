@@ -1,0 +1,83 @@
+%% ===================================================================
+%% {{WORKFLOW_NAME}} — System Architecture
+%% ===================================================================
+%%
+%% This diagram shows the high-level flow of data and control through
+%% the workflow. It is NOT an n8n canvas screenshot — it's a system
+%% diagram meant to communicate shape, not implementation details.
+%%
+%% Rendering:
+%%   - GitHub renders .mermaid files natively
+%%   - Locally: https://mermaid.live/ (paste the code)
+%%   - In docs: use a Mermaid plugin for your editor
+%%
+%% ===================================================================
+
+graph TD
+    %% Entry points
+    Trigger[/"🎯 {{TRIGGER_TYPE}}<br/>{{TRIGGER_DETAILS}}"/]
+
+    %% Safety layers (always first)
+    KillSwitch{"🛑 Kill switch<br/>check"}
+    InputValidation{"✓ Input validation<br/>& batch size check"}
+    RateLimit{"⏱ Rate limiter<br/>check"}
+    CircuitBreaker{"⚡ Circuit breaker<br/>check"}
+
+    %% Core processing
+    Core[["💼 Core logic<br/>{{WORKFLOW_CORE_STEPS}}"]]
+
+    %% External services
+    ExtAPI1[("🌐 {{EXTERNAL_SERVICE_1}}")]
+    ExtAPI2[("🌐 {{EXTERNAL_SERVICE_2}}")]
+    ExtAPI3[("🌐 {{EXTERNAL_SERVICE_3}}")]
+
+    %% Outputs
+    Output1[/"📦 {{OUTPUT_1}}"/]
+    Output2[/"📦 {{OUTPUT_2}}"/]
+
+    %% Observability / error handling
+    ErrorWorkflow[["❌ Global error workflow"]]
+    Notification[/"🔔 Notification channel<br/>(Slack / Telegram / Email)"/]
+    Logs[("📊 Structured logs<br/>+ metrics")]
+
+    %% Flow
+    Trigger --> KillSwitch
+    KillSwitch -- "enabled" --> InputValidation
+    KillSwitch -- "disabled" --> ErrorWorkflow
+
+    InputValidation -- "within limits" --> RateLimit
+    InputValidation -- "oversized" --> ErrorWorkflow
+
+    RateLimit -- "under limit" --> CircuitBreaker
+    RateLimit -- "over limit" --> ErrorWorkflow
+
+    CircuitBreaker -- "closed" --> Core
+    CircuitBreaker -- "open" --> ErrorWorkflow
+
+    Core --> ExtAPI1
+    Core --> ExtAPI2
+    Core --> ExtAPI3
+
+    ExtAPI1 --> Core
+    ExtAPI2 --> Core
+    ExtAPI3 --> Core
+
+    Core --> Output1
+    Core --> Output2
+    Core --> Logs
+
+    ErrorWorkflow --> Notification
+    ErrorWorkflow --> Logs
+
+    %% Styling
+    classDef safety fill:#ffe6e6,stroke:#c00,stroke-width:2px
+    classDef core fill:#e6f0ff,stroke:#0055aa,stroke-width:2px
+    classDef external fill:#f0f0f0,stroke:#666,stroke-width:1px
+    classDef output fill:#e6ffe6,stroke:#006600,stroke-width:2px
+    classDef error fill:#fff0e6,stroke:#cc6600,stroke-width:2px
+
+    class KillSwitch,InputValidation,RateLimit,CircuitBreaker safety
+    class Core core
+    class ExtAPI1,ExtAPI2,ExtAPI3 external
+    class Output1,Output2 output
+    class ErrorWorkflow,Notification,Logs error

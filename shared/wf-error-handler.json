@@ -1,0 +1,70 @@
+{
+  "name": "[L715] Error Handler — {{WORKFLOW_NAME}}",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "error-trigger-001",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================\n// FORMAT ERROR — Extract useful info\n// ============================================\n\nconst errorData = $input.all()[0].json;\n\nconst workflowName = errorData.workflow?.name || 'Unknown workflow';\nconst workflowId = errorData.workflow?.id || 'unknown';\nconst nodeName = errorData.execution?.error?.node?.name || 'Unknown node';\nconst errorMessage = errorData.execution?.error?.message || 'No error message';\nconst errorTimestamp = errorData.execution?.error?.timestamp || new Date().toISOString();\nconst executionId = errorData.execution?.id || 'unknown';\nconst executionUrl = errorData.execution?.url || '';\n\nconst channel = ($env.NOTIFICATION_CHANNEL || 'telegram').toLowerCase();\n\nconst telegramText = '❌ *' + workflowName + ' — FAILED*\\n\\n' +\n  'Node: `' + nodeName + '`\\n' +\n  'Error: ' + errorMessage.substring(0, 300) + '\\n' +\n  'Execution: `' + executionId + '`\\n' +\n  'Time: ' + errorTimestamp +\n  (executionUrl ? '\\n\\n[View execution](' + executionUrl + ')' : '');\n\nconst slackText = '❌ *' + workflowName + ' — FAILED*\\n' +\n  'Node: ' + nodeName + '\\n' +\n  'Error: ' + errorMessage.substring(0, 300);\n\nconst plainBody = 'Node: ' + nodeName + '\\n' +\n  'Error: ' + errorMessage.substring(0, 500) + '\\n' +\n  'Execution: ' + executionId + '\\n' +\n  'Time: ' + errorTimestamp +\n  (executionUrl ? '\\nDetails: ' + executionUrl : '');\n\nreturn [{\n  json: {\n    channel,\n    workflowName,\n    workflowId,\n    nodeName,\n    errorMessage: errorMessage.substring(0, 1000),\n    executionId,\n    executionUrl,\n    timestamp: errorTimestamp,\n    telegram_text: telegramText,\n    slack_text: slackText,\n    plain_body: plainBody\n  }\n}];"
+      },
+      "id": "format-error-001",
+      "name": "Format Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================\n// SEND NOTIFICATION — Routes to configured channel\n// ============================================\n\nconst data = $input.all()[0].json;\nconst channel = data.channel;\n\ntry {\n  switch (channel) {\n    case 'telegram': {\n      const token = $env.TELEGRAM_BOT_TOKEN;\n      const chatId = $env.TELEGRAM_CHAT_ID;\n      if (!token || !chatId) { console.log('Telegram not configured'); break; }\n      await this.helpers.httpRequest({\n        method: 'POST',\n        url: 'https://api.telegram.org/bot' + token + '/sendMessage',\n        headers: { 'Content-Type': 'application/json' },\n        body: {\n          chat_id: chatId,\n          text: data.telegram_text,\n          parse_mode: 'Markdown',\n          disable_web_page_preview: true\n        },\n        timeout: 10000\n      });\n      break;\n    }\n    case 'slack': {\n      const webhookUrl = $env.SLACK_WEBHOOK_URL;\n      if (!webhookUrl) { console.log('Slack not configured'); break; }\n      await this.helpers.httpRequest({\n        method: 'POST',\n        url: webhookUrl,\n        headers: { 'Content-Type': 'application/json' },\n        body: {\n          text: data.slack_text,\n          attachments: [{\n            color: '#cc0000',\n            fields: [\n              { title: 'Workflow', value: data.workflowName, short: true },\n              { title: 'Node', value: data.nodeName, short: true },\n              { title: 'Error', value: data.errorMessage.substring(0, 300) },\n              { title: 'Execution', value: data.executionId, short: true }\n            ],\n            footer: data.timestamp\n          }]\n        },\n        timeout: 10000\n      });\n      break;\n    }\n    case 'email': {\n      const apiKey = $env.SENDGRID_API_KEY;\n      const to = $env.NOTIFY_EMAIL;\n      const from = $env.SENDGRID_FROM_EMAIL || 'alerts@automation.local';\n      if (!apiKey || !to) { console.log('Email not configured'); break; }\n      await this.helpers.httpRequest({\n        method: 'POST',\n        url: 'https://api.sendgrid.com/v3/mail/send',\n        headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },\n        body: {\n          personalizations: [{ to: [{ email: to }] }],\n          from: { email: from },\n          subject: '[ERROR] ' + data.workflowName + ' — ' + data.nodeName,\n          content: [{ type: 'text/plain', value: data.plain_body }]\n        },\n        timeout: 10000\n      });\n      break;\n    }\n    case 'webhook': {\n      const url = $env.NOTIFY_WEBHOOK_URL;\n      if (!url) { console.log('Webhook not configured'); break; }\n      await this.helpers.httpRequest({\n        method: 'POST',\n        url: url,\n        headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': $env.NOTIFY_WEBHOOK_SECRET || '' },\n        body: { severity: 'error', title: data.workflowName + ' FAILED', workflow: data.workflowName, node: data.nodeName, error: data.errorMessage, execution_id: data.executionId, timestamp: data.timestamp },\n        timeout: 10000\n      });\n      break;\n    }\n    default:\n      console.log('Unknown channel: ' + channel);\n  }\n  console.log(JSON.stringify({ level: 'info', event: 'error_notification_sent', channel, workflow: data.workflowName }));\n} catch (notifyErr) {\n  console.log(JSON.stringify({ level: 'error', event: 'notification_FAILED', channel, error: notifyErr.message, original: data.errorMessage }));\n}\n\nreturn [{ json: { notified: true, channel, workflow: data.workflowName } }];"
+      },
+      "id": "send-notification-001",
+      "name": "Send Notification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error": {
+      "main": [
+        [
+          {
+            "node": "Send Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  }
+}

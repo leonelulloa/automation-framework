@@ -1,0 +1,34 @@
+# Evidence folder
+
+This folder holds proof that the workflow has been tested and audited.
+
+## What goes here
+
+- **Screenshots** — spend caps, API dashboards, n8n executions
+- **Test run logs** — output from happy-path and failure-mode tests
+- **Incident reports** — post-mortems when something breaks in production
+- **Load test results** — latency charts, success rates
+
+## Suggested structure
+
+```
+evidence/
+├── spend-caps/
+│   ├── openai-2026-04-11.png
+│   └── anthropic-2026-04-11.png
+├── test-runs/
+│   ├── 2026-04-11-happy-path/
+│   │   ├── input.json
+│   │   ├── output.json
+│   │   └── execution-log.txt
+│   └── 2026-04-11-kill-switch/
+│       └── execution-log.txt
+└── incidents/
+    └── 2026-04-11-airtable-rate-limit.md
+```
+
+## What NOT to put here
+
+- `.env` files or any real credentials
+- Client PII (use synthetic test data instead)
+- API responses that contain secrets or tokens
